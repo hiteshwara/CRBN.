@@ -1,0 +1,141 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: carbon
+    description: Carbon footprint analysis operations
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+  /carbon/analyze:
+    post:
+      operationId: analyzeFood
+      tags: [carbon]
+      summary: Analyze food carbon footprint from image
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnalyzeFoodBody"
+      responses:
+        "200":
+          description: Carbon footprint analysis result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FoodAnalysisResult"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+        "500":
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+    AnalyzeFoodBody:
+      type: object
+      properties:
+        imageBase64:
+          type: string
+          description: Base64-encoded image data (without data URL prefix)
+        mimeType:
+          type: string
+          description: MIME type of the image (e.g. image/jpeg)
+      required:
+        - imageBase64
+        - mimeType
+    FoodAlternative:
+      type: object
+      properties:
+        name:
+          type: string
+        carbonKg:
+          type: number
+          description: CO2 equivalent in kg per serving
+        ecoScore:
+          type: string
+          description: Eco score A-E
+        reason:
+          type: string
+          description: Why this is a greener choice
+      required:
+        - name
+        - carbonKg
+        - ecoScore
+        - reason
+    FoodAnalysisResult:
+      type: object
+      properties:
+        foodName:
+          type: string
+          description: Identified food item
+        carbonKg:
+          type: number
+          description: Estimated CO2 equivalent in kg per serving
+        ecoScore:
+          type: string
+          description: Eco score A-E
+        ecoScoreDescription:
+          type: string
+          description: Brief description of the eco score
+        carbonContext:
+          type: string
+          description: Context for the carbon footprint (e.g. equivalent to X km of driving)
+        alternatives:
+          type: array
+          items:
+            $ref: "#/components/schemas/FoodAlternative"
+          description: Greener food alternatives
+        tips:
+          type: array
+          items:
+            type: string
+          description: Tips to reduce carbon footprint
+      required:
+        - foodName
+        - carbonKg
+        - ecoScore
+        - ecoScoreDescription
+        - carbonContext
+        - alternatives
+        - tips
+    ApiError:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
